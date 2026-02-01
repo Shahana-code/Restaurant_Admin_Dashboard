@@ -1,0 +1,58 @@
+const Order = require('../models/Order');
+const MenuItem = require('../models/MenuItem');
+
+// @desc    Get top 5 selling menu items
+// @route   GET /api/analytics/top-sellers
+exports.getTopSellers = async (req, res) => {
+    try {
+        const topSellers = await Order.aggregate([
+            // Flatten order items array
+            { $unwind: '$items' },
+
+            // Group by menuItem and sum quantities
+            {
+                $group: {
+                    _id: '$items.menuItem',
+                    totalQuantity: { $sum: '$items.quantity' },
+                    totalRevenue: { $sum: { $multiply: ['$items.quantity', '$items.price'] } }
+                }
+            },
+
+            // Sort by quantity descending
+            { $sort: { totalQuantity: -1 } },
+
+            // Limit to top 5
+            { $limit: 5 },
+
+            // Join with MenuItems collection to get details
+            {
+                $lookup: {
+                    from: 'menuitems',
+                    localField: '_id',
+                    foreignField: '_id',
+                    as: 'menuItemDetails'
+                }
+            },
+
+            // Unwind the joined array
+            { $unwind: '$menuItemDetails' },
+
+            // Project final fields
+            {
+                $project: {
+                    _id: 1,
+                    totalQuantity: 1,
+                    totalRevenue: 1,
+                    name: '$menuItemDetails.name',
+                    category: '$menuItemDetails.category',
+                    price: '$menuItemDetails.price',
+                    imageUrl: '$menuItemDetails.imageUrl'
+                }
+            }
+        ]);
+
+        res.status(200).json({ success: true, count: topSellers.length, data: topSellers });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+};

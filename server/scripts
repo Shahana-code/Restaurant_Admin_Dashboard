@@ -1,0 +1,337 @@
+const mongoose = require('mongoose');
+const MenuItem = require('./models/MenuItem');
+const Order = require('./models/Order');
+const dotenv = require('dotenv');
+
+dotenv.config();
+
+const menuItems = [
+    // Appetizers (5 items)
+    {
+        name: 'Caesar Salad',
+        category: 'Appetizer',
+        price: 12.00,
+        isAvailable: true,
+        description: 'Crisp romaine lettuce, parmesan cheese, croutons, and creamy Caesar dressing.',
+        ingredients: ['Romaine Lettuce', 'Parmesan', 'Croutons', 'Caesar Dressing'],
+        preparationTime: 10,
+        imageUrl: 'https://images.unsplash.com/photo-1546793665-c74683f339c1?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Bruschetta',
+        category: 'Appetizer',
+        price: 10.50,
+        isAvailable: true,
+        description: 'Toasted bread topped with fresh tomatoes, garlic, basil, and olive oil.',
+        ingredients: ['Tomato', 'Garlic', 'Basil', 'Olive Oil'],
+        preparationTime: 8,
+        imageUrl: 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Lobster Bisque',
+        category: 'Appetizer',
+        price: 14.00,
+        isAvailable: true,
+        description: 'Rich and creamy lobster soup with a touch of brandy and herbs.',
+        ingredients: ['Lobster', 'Cream', 'Brandy', 'Herbs'],
+        preparationTime: 15,
+        imageUrl: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Spinach Artichoke Dip',
+        category: 'Appetizer',
+        price: 11.50,
+        isAvailable: true,
+        description: 'Creamy dip with spinach, artichokes, and melted cheese, served with tortilla chips.',
+        ingredients: ['Spinach', 'Artichoke', 'Cheese', 'Cream'],
+        preparationTime: 12,
+        imageUrl: 'https://images.unsplash.com/photo-1541529086526-db283c563270?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Chicken Wings',
+        category: 'Appetizer',
+        price: 13.00,
+        isAvailable: true,
+        description: 'Crispy buffalo wings tossed in your choice of sauce.',
+        ingredients: ['Chicken', 'Buffalo Sauce', 'Celery', 'Ranch'],
+        preparationTime: 18,
+        imageUrl: 'https://images.unsplash.com/photo-1608039755401-742074f0548d?w=400&h=300&fit=crop'
+    },
+
+    // Main Courses (6 items)
+    {
+        name: 'Truffle Mushroom Risotto',
+        category: 'Main Course',
+        price: 24.99,
+        isAvailable: true,
+        description: 'Creamy Arborio rice with wild mushrooms, truffle oil, and parmesan.',
+        ingredients: ['Mushroom', 'Truffle Oil', 'Arborio Rice', 'Parmesan'],
+        preparationTime: 20,
+        imageUrl: 'https://images.unsplash.com/photo-1476124369491-c4f9b6b44c4d?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Grilled Salmon',
+        category: 'Main Course',
+        price: 28.50,
+        isAvailable: true,
+        description: 'Fresh Atlantic salmon grilled to perfection with roasted asparagus and lemon butter.',
+        ingredients: ['Salmon', 'Asparagus', 'Lemon', 'Butter'],
+        preparationTime: 15,
+        imageUrl: 'https://images.unsplash.com/photo-1467453678174-768ec283a940?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Beef Tenderloin',
+        category: 'Main Course',
+        price: 35.00,
+        isAvailable: true,
+        description: 'Prime beef tenderloin served with mashed potatoes and red wine reduction.',
+        ingredients: ['Beef', 'Red Wine', 'Potato', 'Herbs'],
+        preparationTime: 25,
+        imageUrl: 'https://images.unsplash.com/photo-1558030006-450675393462?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Chicken Parmesan',
+        category: 'Main Course',
+        price: 22.00,
+        isAvailable: true,
+        description: 'Breaded chicken breast topped with marinara sauce and melted mozzarella.',
+        ingredients: ['Chicken', 'Mozzarella', 'Marinara', 'Pasta'],
+        preparationTime: 20,
+        imageUrl: 'https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Vegetable Stir Fry',
+        category: 'Main Course',
+        price: 18.50,
+        isAvailable: true,
+        description: 'Fresh seasonal vegetables stir-fried with ginger soy sauce and jasmine rice.',
+        ingredients: ['Mixed Vegetables', 'Soy Sauce', 'Ginger', 'Rice'],
+        preparationTime: 15,
+        imageUrl: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Shrimp Scampi',
+        category: 'Main Course',
+        price: 26.00,
+        isAvailable: false,
+        description: 'Succulent shrimp sautéed in garlic butter and white wine, served over linguine.',
+        ingredients: ['Shrimp', 'Garlic', 'White Wine', 'Linguine'],
+        preparationTime: 18,
+        imageUrl: 'https://images.unsplash.com/photo-1633504581786-316c8002b1b9?w=400&h=300&fit=crop'
+    },
+
+    // Desserts (3 items)
+    {
+        name: 'Molten Chocolate Cake',
+        category: 'Dessert',
+        price: 9.99,
+        isAvailable: true,
+        description: 'Warm chocolate cake with a gooey molten center, served with vanilla ice cream.',
+        ingredients: ['Chocolate', 'Flour', 'Butter', 'Vanilla Ice Cream'],
+        preparationTime: 12,
+        imageUrl: 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Fruit Parfait',
+        category: 'Dessert',
+        price: 8.00,
+        isAvailable: true,
+        description: 'Layers of fresh seasonal fruits, creamy yogurt, and crunchy granola.',
+        ingredients: ['Strawberries', 'Blueberries', 'Yogurt', 'Granola'],
+        preparationTime: 5,
+        imageUrl: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Tiramisu',
+        category: 'Dessert',
+        price: 10.50,
+        isAvailable: true,
+        description: 'Classic Italian dessert with layers of espresso-soaked ladyfingers and mascarpone.',
+        ingredients: ['Ladyfingers', 'Espresso', 'Mascarpone', 'Cocoa'],
+        preparationTime: 10,
+        imageUrl: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400&h=300&fit=crop'
+    },
+
+    // Beverages (4 items)
+    {
+        name: 'Classic Mojito',
+        category: 'Beverage',
+        price: 8.50,
+        isAvailable: true,
+        description: 'Refreshing cocktail with fresh mint, lime juice, rum, and soda water.',
+        ingredients: ['Mint', 'Lime', 'Rum', 'Soda Water'],
+        preparationTime: 5,
+        imageUrl: 'https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Espresso',
+        category: 'Beverage',
+        price: 4.50,
+        isAvailable: true,
+        description: 'Rich and intense shot of Italian espresso.',
+        ingredients: ['Coffee Beans'],
+        preparationTime: 3,
+        imageUrl: 'https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Fresh Orange Juice',
+        category: 'Beverage',
+        price: 5.50,
+        isAvailable: true,
+        description: 'Freshly squeezed orange juice, no added sugar.',
+        ingredients: ['Oranges'],
+        preparationTime: 4,
+        imageUrl: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&h=300&fit=crop'
+    },
+    {
+        name: 'Iced Latte',
+        category: 'Beverage',
+        price: 6.00,
+        isAvailable: true,
+        description: 'Chilled espresso with cold milk and ice.',
+        ingredients: ['Espresso', 'Milk', 'Ice'],
+        preparationTime: 4,
+        imageUrl: 'https://images.unsplash.com/photo-1517487881594-2787fef5ebf7?w=400&h=300&fit=crop'
+    }
+];
+
+const seedDB = async () => {
+    try {
+        await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/eatoes-dashboard');
+        console.log('✓ Seed: Connected to MongoDB');
+
+        // Clear existing data
+        await MenuItem.deleteMany({});
+        await Order.deleteMany({});
+        console.log('✓ Seed: Cleared existing data');
+
+        // Insert menu items
+        const createdMenuItems = await MenuItem.insertMany(menuItems);
+        console.log(`✓ Seed: Inserted ${createdMenuItems.length} menu items`);
+
+        // Create 10 sample orders with various statuses
+        const orders = [
+            {
+                customerName: 'Alice Smith',
+                tableNumber: 5,
+                totalAmount: 36.99,
+                status: 'Pending',
+                items: [
+                    { menuItem: createdMenuItems[5]._id, quantity: 1, price: 24.99 },
+                    { menuItem: createdMenuItems[0]._id, quantity: 1, price: 12.00 }
+                ]
+            },
+            {
+                customerName: 'Bob Johnson',
+                tableNumber: 12,
+                totalAmount: 17.00,
+                status: 'Preparing',
+                items: [
+                    { menuItem: createdMenuItems[13]._id, quantity: 2, price: 8.50 }
+                ]
+            },
+            {
+                customerName: 'Charlie Brown',
+                tableNumber: 8,
+                totalAmount: 63.50,
+                status: 'Ready',
+                items: [
+                    { menuItem: createdMenuItems[7]._id, quantity: 1, price: 35.00 },
+                    { menuItem: createdMenuItems[6]._id, quantity: 1, price: 28.50 }
+                ]
+            },
+            {
+                customerName: 'Diana Prince',
+                tableNumber: 3,
+                totalAmount: 45.50,
+                status: 'Delivered',
+                items: [
+                    { menuItem: createdMenuItems[8]._id, quantity: 2, price: 22.00 }
+                ]
+            },
+            {
+                customerName: 'Ethan Hunt',
+                tableNumber: 15,
+                totalAmount: 52.50,
+                status: 'Pending',
+                items: [
+                    { menuItem: createdMenuItems[10]._id, quantity: 1, price: 26.00 },
+                    { menuItem: createdMenuItems[2]._id, quantity: 1, price: 14.00 },
+                    { menuItem: createdMenuItems[11]._id, quantity: 1, price: 9.99 }
+                ]
+            },
+            {
+                customerName: 'Fiona Gallagher',
+                tableNumber: 7,
+                totalAmount: 31.50,
+                status: 'Preparing',
+                items: [
+                    { menuItem: createdMenuItems[9]._id, quantity: 1, price: 18.50 },
+                    { menuItem: createdMenuItems[13]._id, quantity: 1, price: 8.50 },
+                    { menuItem: createdMenuItems[14]._id, quantity: 1, price: 4.50 }
+                ]
+            },
+            {
+                customerName: 'George Wilson',
+                tableNumber: 20,
+                totalAmount: 24.00,
+                status: 'Ready',
+                items: [
+                    { menuItem: createdMenuItems[4]._id, quantity: 1, price: 13.00 },
+                    { menuItem: createdMenuItems[1]._id, quantity: 1, price: 10.50 }
+                ]
+            },
+            {
+                customerName: 'Hannah Montana',
+                tableNumber: 10,
+                totalAmount: 44.00,
+                status: 'Delivered',
+                items: [
+                    { menuItem: createdMenuItems[8]._id, quantity: 2, price: 22.00 }
+                ]
+            },
+            {
+                customerName: 'Ian Malcolm',
+                tableNumber: 6,
+                totalAmount: 70.48,
+                status: 'Pending',
+                items: [
+                    { menuItem: createdMenuItems[7]._id, quantity: 2, price: 35.00 },
+                ]
+            },
+            {
+                customerName: 'Julia Roberts',
+                tableNumber: 14,
+                totalAmount: 27.99,
+                status: 'Preparing',
+                items: [
+                    { menuItem: createdMenuItems[12]._id, quantity: 1, price: 10.50 },
+                    { menuItem: createdMenuItems[15]._id, quantity: 2, price: 5.50 },
+                    { menuItem: createdMenuItems[17]._id, quantity: 1, price: 6.00 }
+                ]
+            }
+        ];
+
+        const createdOrders = await Order.insertMany(orders);
+        console.log(`✓ Seed: Inserted ${createdOrders.length} sample orders`);
+
+        console.log('\n📊 Seed Summary:');
+        console.log(`   Menu Items: ${createdMenuItems.length}`);
+        console.log(`   - Appetizers: ${menuItems.filter(item => item.category === 'Appetizer').length}`);
+        console.log(`   - Main Courses: ${menuItems.filter(item => item.category === 'Main Course').length}`);
+        console.log(`   - Desserts: ${menuItems.filter(item => item.category === 'Dessert').length}`);
+        console.log(`   - Beverages: ${menuItems.filter(item => item.category === 'Beverage').length}`);
+        console.log(`   Orders: ${createdOrders.length}`);
+        console.log(`   - Pending: ${orders.filter(o => o.status === 'Pending').length}`);
+        console.log(`   - Preparing: ${orders.filter(o => o.status === 'Preparing').length}`);
+        console.log(`   - Ready: ${orders.filter(o => o.status === 'Ready').length}`);
+        console.log(`   - Delivered: ${orders.filter(o => o.status === 'Delivered').length}`);
+        console.log('\n✅ Seed completed successfully!');
+        process.exit(0);
+    } catch (err) {
+        console.error('❌ Seed Error:', err);
+        process.exit(1);
+    }
+};
+
+seedDB();
